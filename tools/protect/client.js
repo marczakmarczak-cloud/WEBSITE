@@ -12,8 +12,17 @@ function open(key) {
 }
 try {
   const r = JSON.parse(localStorage.getItem(KEY) || 'null');
-  if (r && r.exp > Date.now()) { open(unhex(r.k)); }
-} catch (e) { try { localStorage.removeItem(KEY); } catch (_) {} }
+  if (r && r.exp > Date.now()) {
+    // document.open() is ignored while the parser is still running this script (the old form and its styles
+    // would stay and mix with the page), so wait until loading has finished before replacing the document.
+    const k = unhex(r.k), root = document.documentElement;
+    root.style.visibility = 'hidden';
+    const go = () => setTimeout(() => {
+      try { open(k); } catch (e) { root.style.visibility = ''; try { localStorage.removeItem(KEY); } catch (_) {} }
+    }, 0);
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  }
+} catch (e) { document.documentElement.style.visibility = ''; try { localStorage.removeItem(KEY); } catch (_) {} }
 const f = document.getElementById('f'), msg = document.getElementById('msg'), btn = document.getElementById('b');
 f.addEventListener('submit', async ev => {
   ev.preventDefault();
