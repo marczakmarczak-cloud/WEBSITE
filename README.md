@@ -15,6 +15,8 @@ Static site published on GitHub Pages at https://www.michalmarczak.com.
 - Pushing to `main` publishes within about a minute.
 
 ## Password-protected pages
-- Some pages are encrypted with StatiCrypt (AES, client-side). Only the encrypted output is committed; never commit
-  the plaintext source or the password. To update one, get the plaintext from Michal's original artifact,
-  re-encrypt with `npx staticrypt@3 index.html -p <password> --short --remember 30`, and replace the file.
+- Some pages are encrypted client-side (AES-256-GCM, key from scrypt N=2^15) with a pure-JS unlock script, so
+  they work over plain http too (StatiCrypt needs https). Only the encrypted output is committed; never commit the
+  plaintext source or the password. The encryption tool (encrypt.mjs + client.js using @noble/ciphers and
+  @noble/hashes, bundled with esbuild) is in the `tools/protect/` folder. Usage:
+  `PAGE_PASSWORD=... node tools/protect/encrypt.mjs plain.html out.html "Page title"`
