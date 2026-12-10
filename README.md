@@ -13,3 +13,8 @@ Static site published on GitHub Pages at https://www.michalmarczak.com.
   or `<!-- PAGES:projects -->` marker, and remove that section's "Nothing here yet." line.
 - `CNAME` holds the custom domain. Do not delete it.
 - Pushing to `main` publishes within about a minute.
+
+## Password-protected pages
+- Some pages are encrypted with StatiCrypt (AES, client-side). Only the encrypted output is committed; never commit
+  the plaintext source or the password. To update one, get the plaintext from Michal's original artifact,
+  re-encrypt with `npx staticrypt@3 index.html -p <password> --short --remember 30`, and replace the file.
