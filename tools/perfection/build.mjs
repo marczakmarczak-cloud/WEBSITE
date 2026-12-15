@@ -1,5 +1,5 @@
 // Builds the static, encrypted copy of the Perfection research site.
-// usage: PAGE_PASSWORD=... node build.mjs <repo-dir>
+// usage: PAGE_PASSWORD=... [PICTURE_PASSWORD=...] node build.mjs <repo-dir>
 // Reads the page source from /home/claude/perfection-timeline and encoded pictures from /home/claude/enc.
 // Writes <repo>/perfection/i/*.bin (encrypted pictures) and /home/claude/pf-site/plain.html (plaintext page,
 // stays outside the repo; encrypt it with tools/protect/encrypt.mjs afterwards).
@@ -18,7 +18,8 @@ fs.mkdirSync(OUT, { recursive: true });
 
 // Picture key: derived from the password with a fixed salt, so rebuilds give identical files.
 // It is only ever written into the plaintext page, which is itself encrypted.
-const key = crypto.scryptSync(pw, 'perfection-pictures-v1', 32, { N: 2 ** 15, r: 8, p: 1, maxmem: 128 * 1024 * 1024 });
+// PICTURE_PASSWORD keeps the picture key when the page password changes (see README); defaults to PAGE_PASSWORD.
+const key = crypto.scryptSync(process.env.PICTURE_PASSWORD || pw, 'perfection-pictures-v1', 32, { N: 2 ** 15, r: 8, p: 1, maxmem: 128 * 1024 * 1024 });
 const hmac = (label, buf) => crypto.createHmac('sha256', key).update(label).update(buf).digest();
 const sha = buf => crypto.createHash('sha256').update(buf).digest();
 

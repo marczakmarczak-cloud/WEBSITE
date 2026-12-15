@@ -20,3 +20,5 @@ Static site published on GitHub Pages at https://www.michalmarczak.com.
   plaintext source or the password. The encryption tool (encrypt.mjs + client.js using @noble/ciphers and
   @noble/hashes, bundled with esbuild) is in the `tools/protect/` folder. Usage:
   `PAGE_PASSWORD=... node tools/protect/encrypt.mjs plain.html out.html "Page title"`
+- To change a page's password: `OLD_PASSWORD=... PAGE_PASSWORD=... node tools/protect/rekey.mjs page.html`
+  (decrypts in memory, re-encrypts with a new salt, never writes the plaintext).

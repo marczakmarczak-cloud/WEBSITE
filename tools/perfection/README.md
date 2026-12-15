@@ -14,5 +14,11 @@ To rebuild, from a workspace that has the page source and the encoded pictures:
 3. `PAGE_PASSWORD=... node tools/protect/encrypt.mjs <scratch plain.html> perfection/index.html "Perfection: Timeline / Research Hub"`
 4. Commit only `perfection/` (and nothing plaintext). The password is only ever passed through the environment.
 
-The picture key is derived from the password with a fixed salt, so unchanged pictures keep identical file names and bytes.
-Rebuilds then add or remove only the files that changed. Keep the published site under 1 GB.
+To change only the password, keep everything else as it is:
+`OLD_PASSWORD=... PAGE_PASSWORD=... node tools/protect/rekey.mjs perfection/index.html` (after step 1).
+The pictures don't change, because the picture key is stored inside the encrypted page.
+
+The picture key is derived from a password with a fixed salt, so unchanged pictures keep identical file names and bytes.
+Rebuilds then add or remove only the files that changed. The page password was changed on 2026-12-15, but the
+pictures still use the key from the original password: on a rebuild, pass that original password as
+`PICTURE_PASSWORD` (Michal has it) and the new one as `PAGE_PASSWORD`, or every picture file gets rewritten. Keep the published site under 1 GB.
